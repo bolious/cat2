@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>喂猫咪</title>
+<meta name="claude:search" content="一个给小朋友玩的喂猫咪小游戏。把水和食物拖到猫咪身上喂它，摸摸它让它开心，还可以给猫咪换帽子、眼镜、衣服，换成橘猫、黑猫、暹罗猫等不同品种。猫咪越开心越快升级，升级会解锁新的食物。类似电子宠物、养成小游戏。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--pink:#FF7FA8;--pinkD:#E2588A;--ink:#5B3446;--wall:#FFE6EE;--floor:#F6D3AE;--cream:#FFF8F2}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#FFD9E6;color:var(--ink);font:16px/1.4 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+.fun{font-family:"ZCOOL KuaiLe","PingFang SC",system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:var(--wall);position:relative;overflow:hidden}
+.top{padding:10px 12px 8px;background:#fff;box-shadow:0 2px 10px rgba(180,80,120,.12);z-index:3}
+.r1{display:flex;align-items:center;gap:8px}
+.lv{background:linear-gradient(135deg,#FFD25E,#FF9F43);color:#fff;border-radius:999px;padding:3px 12px;font-size:19px;box-shadow:0 3px 0 #E0841E;white-space:nowrap}
+.xp{flex:1;height:20px;background:#F6E6D6;border-radius:999px;position:relative;overflow:hidden}
+.xp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#FFD25E,#FF9F43);border-radius:999px;transition:width .4s}
+.xp span{position:absolute;inset:0;text-align:center;font-size:12px;line-height:20px;font-weight:700;color:#8A4E14}
+.ib{border:none;background:#FFF0F5;border-radius:50%;width:40px;height:40px;font-size:19px;flex:none}
+.stats{display:flex;gap:10px;margin-top:8px}
+.st{flex:1;display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700}
+.bar{flex:1;height:12px;background:#F2E5EA;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .5s,background .5s}
+</style>
+<div id="app">
+<div class="top">
+  <div class="r1">
+    <div class="lv fun">⭐ Lv.<span id="lvT">1</span></div>
+    <div class="xp"><i id="xpB" style="width:0"></i><span id="xpT">升级 0/40</span></div>
+    <button class="ib" id="snd" aria-label="声音">🔊</button>
+  </div>
+  <div class="stats">
+    <div class="st">🍖<div class="bar"><i id="bH"></i></div></div>
+    <div class="st">💧<div class="bar"><i id="bT"></i></div></div>
+    <div class="st">💗<div class="bar"><i id="bL"></i></div></div>
+  </div>
+</div>
+
+<style>
+.stage{flex:1;position:relative;overflow:hidden;min-height:0;background:linear-gradient(var(--wall) 0 64%,var(--floor) 64%)}
+.stage::before{content:"";position:absolute;left:0;right:0;top:64%;height:8px;background:#EBBE92}
+.win{position:absolute;left:7%;top:7%;width:24%;max-width:120px;aspect-ratio:4/5;background:linear-gradient(#9BDCFF,#D8F2FF);border:7px solid #fff;border-radius:14px;box-shadow:0 3px 0 #F3BFD0;overflow:hidden}
+.win::before,.win::after{content:"";position:absolute;background:#fff}
+.win::before{left:50%;top:0;bottom:0;width:5px;transform:translateX(-50%)}
+.win::after{top:50%;left:0;right:0;height:5px;transform:translateY(-50%)}
+.cloud{position:absolute;width:44%;height:16%;background:#fff;border-radius:999px;top:20%;left:8%;animation:drift 9s ease-in-out infinite alternate}
+.cloud.b{top:62%;left:44%;width:38%;animation-duration:12s}
+@keyframes drift{to{transform:translateX(30%)}}
+.frame{position:absolute;right:8%;top:10%;width:18%;max-width:86px;aspect-ratio:1;background:#FFF6D8;border:6px solid #F7B7CB;border-radius:10px;display:grid;place-items:center;font-size:clamp(20px,6vw,34px);transform:rotate(4deg)}
+.rug{position:absolute;left:50%;bottom:3%;width:84%;max-width:400px;aspect-ratio:3.4/1;transform:translateX(-50%);background:repeating-radial-gradient(ellipse at center,#FFB3C9 0 10px,#FFC9D8 10px 20px);border-radius:50%}
+.deco{position:absolute;bottom:4%;font-size:clamp(28px,9vw,44px)}
+#cat{position:absolute;left:50%;bottom:4%;width:min(62%,280px);transform:translateX(-50%);touch-action:none;cursor:grab}
+#cat svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 100%;animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.015,1.03)}}
+#cat.bounce{animation:bounce .5s}
+#cat.shake{animation:shake .45s}
+#cat.spin svg{animation:spin .9s}
+#cat.want svg{animation:want .5s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateX(-50%)}40%{transform:translateX(-50%) translateY(-18px)}70%{transform:translateX(-50%) translateY(2px)}}
+@keyframes shake{0%,100%{transform:translateX(-50%)}25%{transform:translateX(calc(-50% - 10px))}75%{transform:translateX(calc(-50% + 10px))}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes want{50%{transform:scale(1.04) rotate(-2deg)}}
+.tail{transform-box:fill-box;transform-origin:0% 100%;animation:wag 1.4s ease-in-out infinite}
+@keyframes wag{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.name{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(4% + min(62%,280px)*1.25 + 4px);background:#fff;border-radius:999px;padding:2px 14px;font-size:18px;box-shadow:0 2px 0 #F3BFD0;white-space:nowrap}
+.bub{position:absolute;left:58%;top:12%;background:#fff;border-radius:18px;padding:8px 14px;font-size:18px;box-shadow:0 3px 0 #F3BFD0;white-space:nowrap;opacity:0;transform:scale(.6);transform-origin:0 100%;transition:.2s;pointer-events:none;z-index:4}
+.bub::after{content:"";position:absolute;left:14px;bottom:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
+.bub.on{opacity:1;transform:scale(1)}
+.pt{position:absolute;pointer-events:none;font-size:28px;animation:up 1.1s ease-out forwards;z-index:5}
+@keyframes up{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1;transform:translate(-50%,-80%) scale(1.1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),-260%) scale(.9)}}
+.toast{position:absolute;left:50%;top:10px;transform:translate(-50%,-20px);background:rgba(91,52,70,.9);color:#fff;border-radius:999px;padding:8px 16px;font-size:15px;opacity:0;transition:.25s;white-space:nowrap;z-index:6;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="stage" id="stage">
+  <div class="win"><div class="cloud"></div><div class="cloud b"></div></div>
+  <div class="frame">🐾</div>
+  <div class="rug"></div>
+  <div class="deco" style="left:4%">🪴</div>
+  <div class="deco" style="right:5%">🧶</div>
+  <div class="name fun" id="nameTag">咪咪</div>
+  <div id="cat"></div>
+  <div class="bub fun" id="bub"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<style>
+.panel{background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -4px 16px rgba(180,80,120,.14);padding:10px 10px calc(10px + env(safe-area-inset-bottom));height:40%;min-height:250px;display:flex;flex-direction:column;z-index:3}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tab{flex:1;border:none;border-radius:16px;min-height:44px;font-size:17px;background:#FFF0F5;color:#B07A92}
+.tab.on{background:var(--pink);color:#fff;box-shadow:0 3px 0 var(--pinkD)}
+.content{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 6px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.it{background:var(--cream);border:2px solid #FFE0EA;border-radius:16px;padding:6px 2px 5px;text-align:center;position:relative;touch-action:manipulation}
+.it.food{touch-action:none;cursor:grab}
+.it .e{font-size:34px;line-height:1.15;display:block}
+.it .n{font-size:12px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it.lock{filter:grayscale(1);opacity:.55}
+.it.lock .n{color:#8a6a78}
+.it.sel{border-color:var(--pink);background:#FFE4EE}
+.it.nope{animation:shake2 .35s}
+@keyframes shake2{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.it svg{width:100%;height:auto;display:block}
+.sec{font-size:14px;font-weight:800;color:#C0809C;margin:8px 2px 5px}
+.sec:first-child{margin-top:0}
+.hint{font-size:13px;color:#B07A92;text-align:center;margin-top:8px}
+.nm{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.nm input{flex:1;font:16px inherit;border:2px solid #FFD0DF;border-radius:14px;padding:9px 12px;color:var(--ink);background:var(--cream);-webkit-user-select:text;user-select:text;outline:none}
+.nm input:focus{border-color:var(--pink)}
+.drag{position:fixed;font-size:60px;pointer-events:none;z-index:50;transform:translate(-50%,-70%);filter:drop-shadow(0 6px 6px rgba(0,0,0,.2));line-height:1}
+</style>
+<div class="panel">
+  <div class="tabs">
+    <button class="tab fun on" data-tab="food">🍽️ 喂食</button>
+    <button class="tab fun" data-tab="wear">👗 换衣服</button>
+    <button class="tab fun" data-tab="cat">🐱 换猫咪</button>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(91,52,70,.45);display:grid;place-items:center;z-index:60;padding:20px}
+.ov[hidden]{display:none}
+.card{background:#fff;border-radius:28px;padding:22px 26px;text-align:center;max-width:320px;width:100%;animation:popin .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes popin{from{transform:scale(.5);opacity:0}}
+.card h2{margin:4px 0 0;font-size:34px;color:var(--pinkD);font-weight:400}
+.card .big{font-size:54px;line-height:1}
+.card .lvn{font-size:22px;margin:4px 0 10px}
+.card .un{background:#FFF4E0;border-radius:18px;padding:10px;margin-bottom:14px;font-size:16px}
+.card .un b{display:block;font-size:56px;font-weight:400;line-height:1.2}
+.card button{border:none;background:var(--pink);color:#fff;font-size:22px;border-radius:999px;padding:10px 40px;box-shadow:0 4px 0 var(--pinkD);min-height:48px}
+.cf{position:fixed;top:-20px;width:10px;height:14px;z-index:61;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<div class="ov" id="ov" hidden>
+  <div class="card">
+    <div class="big">🎉</div>
+    <h2 class="fun">升级啦！</h2>
+    <div class="lvn fun">现在是 Lv.<span id="ovLv">2</span></div>
+    <div class="un" id="ovUn"></div>
+    <button class="fun" id="ovOk">好耶！</button>
+  </div>
+</div>
+</div>
+
+<script>
+{
+const FOODS=[
+ {id:'water',e:'💧',n:'清水',lv:1,h:0,t:30,xp:8},
+ {id:'fish',e:'🐟',n:'小鱼',lv:1,h:25,t:0,xp:10},
+ {id:'milk',e:'🥛',n:'猫咪奶',lv:2,h:10,t:22,xp:14},
+ {id:'chicken',e:'🍗',n:'鸡肉',lv:3,h:32,t:0,xp:17},
+ {id:'shrimp',e:'🦐',n:'大虾',lv:4,h:30,t:0,xp:20},
+ {id:'egg',e:'🥚',n:'鸡蛋',lv:5,h:28,t:0,xp:23},
+ {id:'can',e:'🥫',n:'猫罐头',lv:6,h:45,t:8,xp:27},
+ {id:'crab',e:'🦀',n:'螃蟹',lv:7,h:38,t:0,xp:31},
+ {id:'salmon',e:'🍣',n:'三文鱼',lv:8,h:40,t:0,xp:36},
+ {id:'catnip',e:'🌿',n:'猫薄荷',lv:9,h:0,t:0,xp:45},
+];
+const BREEDS=[
+ {id:'orange',n:'橘猫',body:'#F6A54E',belly:'#FFE2BD',line:'#C97A2C',pat:'stripe',pc:'#E07F2C',eye:'#7BC86C'},
+ {id:'tabby',n:'狸花猫',body:'#BFA283',belly:'#EFE2D2',line:'#7C6248',pat:'stripe',pc:'#715843',eye:'#C9B23A'},
+ {id:'black',n:'小黑猫',body:'#3B3B47',belly:'#50505F',line:'#1F1F27',pat:'none',eye:'#F2C230',mouth:'#D7A9BA',wh:'#ffffff70'},
+ {id:'white',n:'小白猫',body:'#FFFFFF',belly:'#FFF4EE',line:'#D9C6CF',pat:'none',eye:'#6BB7F0'},
+ {id:'cow',n:'奶牛猫',body:'#FFFFFF',belly:'#FFFFFF',line:'#CDC1C6',pat:'cow',pc:'#2E2E36',eye:'#7BC86C'},
+ {id:'siamese',n:'暹罗猫',body:'#F5E8D2',belly:'#FFF7EA',line:'#C9B196',pat:'point',pc:'#6A4A3A',eye:'#5AA9F0'},
+ {id:'blue',n:'蓝猫',body:'#9AA6B9',belly:'#C6CEDB',line:'#6C778A',pat:'none',eye:'#F0A43A'},
+ {id:'calico',n:'三花猫',body:'#FFFFFF',belly:'#FFFFFF',line:'#D3C7C0',pat:'calico',pc:'#F29A45',pc2:'#3A3236',eye:'#9AD06B'},
+];
+const WEAR={
+ hat:{t:'头上',o:[['none','🚫','不戴'],['party','🥳','派对帽'],['crown','👑','皇冠'],['bow','🎀','蝴蝶结'],['flower','🌸','小花']]},
+ eyes:{t:'眼镜',o:[['none','🚫','不戴'],['shades','😎','墨镜'],['heart','😍','爱心镜'],['round','🤓','圆眼镜']]},
+ neck:{t:'脖子',o:[['none','🚫','不戴'],['bell','🔔','铃铛'],['scarf','🧣','围巾'],['tie','🦋','领结']]},
+ body:{t:'衣服',o:[['none','🚫','不穿'],['sweater','🧶','毛衣'],['tutu','🩰','小裙子'],['cape','🦸','披风']]},
+};
+const KEY='feed_cat_game_v1';
+const fresh=()=>({level:1,xp:0,hunger:60,thirst:50,love:20,breed:'orange',name:'咪咪',outfit:{hat:'none',eyes:'none',neck:'none',body:'none'},muted:false,t:Date.now()});
+let S=fresh(),isNew=true;
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.level){S=Object.assign(fresh(),r);S.outfit=Object.assign(fresh().outfit,r.outfit||{});isNew=false;
+  const sec=Math.min(3600,(Date.now()-(r.t||Date.now()))/1000);
+  S.hunger=Math.max(Math.min(S.hunger,20),S.hunger-sec*.6);S.thirst=Math.max(Math.min(S.thirst,20),S.thirst-sec*.8);S.love=Math.max(0,S.love-sec*.5);}}catch(e){}
+const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const need=l=>40+(l-1)*30;
+const happy=()=>Math.round(Math.min(100,(S.hunger+S.thirst)/2*.7+S.love*.3));
+const moodOf=()=>{const h=happy();return h>=68?'happy':h<35?'sad':'normal'};
+
+/* ---------- sound ---------- */
+let ac=null;
+function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac}
+function tone(f1,f2,d,type='sine',v=.15,dl=0){if(S.muted)return;const a=audio();if(!a)return;const t=a.currentTime+dl,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+const sfx={
+ meow(){tone(520,880,.18,'triangle',.16);tone(880,460,.36,'triangle',.16,.16)},
+ chomp(){[0,.14,.28].forEach(d=>tone(240,140,.08,'square',.06,d))},
+ slurp(){tone(950,420,.14,'sine',.12);tone(950,420,.14,'sine',.12,.18)},
+ pop(){tone(600,1200,.1,'sine',.14)},
+ no(){tone(320,200,.25,'sawtooth',.05)},
+ purr(){for(let i=0;i<6;i++)tone(75,62,.09,'sawtooth',.04,i*.1)},
+ lvl(){[523,659,784,1047].forEach((f,i)=>tone(f,f*1.01,.2,'triangle',.16,i*.12))},
+};
+
+/* ---------- cat drawing ---------- */
+function catSVG(b,o,mood,open,p){
+ const L=b.line,B=b.body,pc=b.pc,pt=b.pat;
+ const ear=pt==='point'?pc:B, earL=pt==='cow'?pc:pt==='calico'?b.pc:ear, earR=pt==='calico'?b.pc2:ear;
+ const paw=pt==='point'?pc:B, tailC=pt==='point'?pc:pt==='calico'?b.pc2:B;
+ const mo=b.mouth||'#5A3A44', wh=b.wh||'#00000045';
+ const T='M168 228 C215 222 224 170 200 138';
+ let s=`<svg viewBox="0 -32 240 302" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="${p}h"><ellipse cx="120" cy="95" rx="70" ry="60"/></clipPath><clipPath id="${p}b"><ellipse cx="120" cy="195" rx="62" ry="58"/></clipPath></defs>`;
+ s+=`<ellipse cx="120" cy="258" rx="80" ry="9" fill="rgba(120,60,80,.12)"/>`;
+ if(o.body==='cape')s+=`<path d="M74 148 Q56 215 46 256 L194 256 Q184 215 166 148 Z" fill="#E94B5A" stroke="#B7323F" stroke-width="3" stroke-linejoin="round"/>`;
+ s+=`<g class="tail"><path d="${T}" fill="none" stroke="${L}" stroke-width="22" stroke-linecap="round"/><path d="${T}" fill="none" stroke="${tailC}" stroke-width="16" stroke-linecap="round"/>${pt==='stripe'?`<path d="${T}" fill="none" stroke="${pc}" stroke-width="16" stroke-dasharray="6 12"/>`:''}</g>`;
+ s+=`<ellipse cx="120" cy="195" rx="62" ry="58" fill="${B}"/><g clip-path="url(#${p}b)">`;
+ if(pt==='stripe')s+=`<path d="M58 172 q14 5 24 0 M56 198 q15 5 26 0 M60 224 q13 5 22 0 M182 172 q-14 5 -24 0 M184 198 q-15 5 -26 0 M180 224 q-13 5 -22 0" stroke="${pc}" stroke-width="7" stroke-linecap="round" fill="none"/>`;
+ if(pt==='cow')s+=`<ellipse cx="74" cy="218" rx="30" ry="26" fill="${pc}"/><ellipse cx="170" cy="168" rx="24" ry="20" fill="${pc}"/>`;
+ if(pt==='calico')s+=`<ellipse cx="72" cy="180" rx="28" ry="30" fill="${b.pc}"/><ellipse cx="172" cy="222" rx="26" ry="24" fill="${b.pc2}"/>`;
+ s+=`</g><ellipse cx="120" cy="195" rx="62" ry="58" fill="none" stroke="${L}" stroke-width="3"/>`;
+ s+=`<ellipse cx="120" cy="206" rx="34" ry="40" fill="${b.belly}"/>`;
+ if(o.body==='sweater')s+=`<g clip-path="url(#${p}b)"><rect x="50" y="132" width="140" height="92" fill="#7EC8E3"/><rect x="50" y="162" width="140" height="9" fill="#fff"/><rect x="50" y="186" width="140" height="9" fill="#fff"/><rect x="50" y="212" width="140" height="12" fill="#5AAFD0"/></g><path d="M58 224 Q120 236 182 224" stroke="#4D9CBB" stroke-width="3" fill="none"/>`;
+ if(o.body==='tutu')s+=`<path d="M56 200 Q120 224 184 200 L194 224 Q182 240 168 228 Q156 244 144 230 Q132 246 120 232 Q108 246 96 230 Q84 244 72 228 Q58 240 46 224 Z" fill="#FFB6D2" stroke="#F07AA6" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 206 Q120 230 180 206" stroke="#FF8FBC" stroke-width="5" fill="none"/>`;
+ s+=`<g fill="${paw}" stroke="${L}" stroke-width="3"><ellipse cx="94" cy="246" rx="20" ry="12"/><ellipse cx="146" cy="246" rx="20" ry="12"/></g><path d="M88 242 v7 M100 242 v7 M140 242 v7 M152 242 v7" stroke="${L}" stroke-width="2" stroke-linecap="round" opacity=".6"/>`;
+ // ears + head
+ s+=`<path d="M58 80 L70 16 L114 50 Z" fill="${earL}" stroke="${L}" stroke-width="3" stroke-linejoin="round"/><path d="M182 80 L170 16 L126 50 Z" fill="${earR}" stroke="${L}" stroke-width="3" stroke-linejoin="round"/>`;
+ s+=`<path d="M69 64 L75 32 L100 50 Z M171 64 L165 32 L140 50 Z" fill="#FFB3C6"/>`;
+ s+=`<ellipse cx="120" cy="95" rx="70" ry="60" fill="${B}"/><g clip-path="url(#${p}h)">`;
+ if(pt==='stripe')s+=`<path d="M104 38 l4 20 M120 35 v22 M136 38 l-4 20 M50 92 h16 M50 106 h13 M190 92 h-16 M190 106 h-13" stroke="${pc}" stroke-width="6" stroke-linecap="round"/>`;
+ if(pt==='cow')s+=`<ellipse cx="76" cy="66" rx="36" ry="32" fill="${pc}"/>`;
+ if(pt==='calico')s+=`<ellipse cx="72" cy="60" rx="34" ry="30" fill="${b.pc}"/><ellipse cx="170" cy="58" rx="30" ry="26" fill="${b.pc2}"/>`;
+ if(pt==='point')s+=`<ellipse cx="120" cy="110" rx="38" ry="32" fill="${pc}" opacity=".85"/>`;
+ s+=`</g><ellipse cx="120" cy="95" rx="70" ry="60" fill="none" stroke="${L}" stroke-width="3"/>`;
+ // eyes
+ const eye=(x)=>`<g class="blink"><ellipse cx="${x}" cy="92" rx="13" ry="${mood==='sad'?13:16}" fill="${b.eye}" stroke="#2a2026" stroke-width="2"/><ellipse cx="${x}" cy="94" rx="6" ry="${mood==='sad'?8:11}" fill="#2a2026"/><circle cx="${x+4}" cy="86" r="4.5" fill="#fff"/></g>`;
+ if(mood==='happy'&&o.eyes!=='shades')s+=`<path d="M80 96 Q92 80 104 96 M136 96 Q148 80 160 96" stroke="#3A2A30" stroke-width="5.5" fill="none" stroke-linecap="round"/>`;
+ else s+=eye(92)+eye(148);
+ if(mood==='sad')s+=`<path d="M78 72 Q90 70 102 77 M162 72 Q150 70 138 77" stroke="${mo}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ s+=`<circle cx="74" cy="116" r="10" fill="#FF8FAB" opacity=".45"/><circle cx="166" cy="116" r="10" fill="#FF8FAB" opacity=".45"/>`;
+ s+=`<path d="M112 106 L128 106 L120 115 Z" fill="#FF8FAB" stroke="#E26F90" stroke-width="2" stroke-linejoin="round"/>`;
+ if(open)s+=`<path d="M120 115 v4" stroke="${mo}" stroke-width="3"/><ellipse cx="120" cy="128" rx="12" ry="11" fill="#8B2E3D"/><ellipse cx="120" cy="134" rx="8" ry="4.5" fill="#FF8FAB"/>`;
+ else if(mood==='sad')s+=`<path d="M120 115 v5 M108 128 Q120 118 132 128" stroke="${mo}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+ else s+=`<path d="M120 115 v4 M107 119 Q113 127 120 119 Q127 127 133 119" stroke="${mo}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+ s+=`<path d="M58 110 L28 103 M58 118 L26 121 M182 110 L212 103 M182 118 L214 121" stroke="${wh}" stroke-width="2.2" stroke-linecap="round"/>`;
+ // neck
+ if(o.neck==='bell')s+=`<path d="M76 146 Q120 172 164 146 L164 157 Q120 183 76 157 Z" fill="#F0506E" stroke="#C23552" stroke-width="2.5"/><circle cx="120" cy="176" r="10" fill="#FFD25E" stroke="#D99A1E" stroke-width="2.5"/><path d="M114 178 h12" stroke="#B57A10" stroke-width="2.5"/>`;
+ if(o.neck==='scarf')s+=`<path d="M70 142 Q120 174 170 142 L172 160 Q120 192 68 160 Z" fill="#6FC3A0" stroke="#3E9C78" stroke-width="2.5"/><path d="M140 164 L156 214 L136 216 L128 168 Z" fill="#6FC3A0" stroke="#3E9C78" stroke-width="2.5" stroke-linejoin="round"/><path d="M80 152 Q120 176 160 152" stroke="#fff" stroke-width="4" fill="none" stroke-dasharray="6 8"/>`;
+ if(o.neck==='tie')s+=`<g transform="translate(120 166)"><path d="M0 0 L-24 -13 L-24 13 Z M0 0 L24 -13 L24 13 Z" fill="#4E7BFF" stroke="#2F57D1" stroke-width="2.5" stroke-linejoin="round"/><circle r="6" fill="#7A9CFF" stroke="#2F57D1" stroke-width="2.5"/></g>`;
+ // glasses
+ if(o.eyes==='shades')s+=`<path d="M74 88 L52 82 M166 88 L188 82 M110 89 Q120 83 130 89" stroke="#2B2B33" stroke-width="4" fill="none"/><rect x="72" y="79" width="40" height="26" rx="11" fill="#2B2B33"/><rect x="128" y="79" width="40" height="26" rx="11" fill="#2B2B33"/><path d="M80 86 l12 -3 M136 86 l12 -3" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round"/>`;
+ if(o.eyes==='heart'){const h='C70 90 74 74 85 76 C89 77 92 80 92 83 C92 80 95 77 99 76 C110 74 114 90 92 106 Z';s+=`<path d="M73 88 L54 82 M167 88 L186 82 M110 88 Q120 82 130 88" stroke="#E2457A" stroke-width="4" fill="none"/><path d="M92 106 ${h}" fill="#FF5C8A" stroke="#E2457A" stroke-width="2.5" opacity=".92"/><g transform="translate(56 0)"><path d="M92 106 ${h}" fill="#FF5C8A" stroke="#E2457A" stroke-width="2.5" opacity=".92"/></g>`}
+ if(o.eyes==='round')s+=`<g stroke="#8A5A2B" stroke-width="4" fill="rgba(255,255,255,.18)"><circle cx="92" cy="92" r="19"/><circle cx="148" cy="92" r="19"/></g><path d="M111 90 Q120 84 129 90 M73 90 L54 84 M167 90 L186 84" stroke="#8A5A2B" stroke-width="4" fill="none"/>`;
+ // hats
+ if(o.hat==='party')s+=`<path d="M96 40 L122 -22 L146 40 Z" fill="#7ED3F7" stroke="#3FA9D6" stroke-width="3" stroke-linejoin="round"/><path d="M105 22 L138 25 M113 4 L131 7" stroke="#FFD25E" stroke-width="5" stroke-linecap="round"/><circle cx="122" cy="-24" r="9" fill="#FF8FB1"/>`;
+ if(o.hat==='crown')s+=`<path d="M84 46 L84 14 L101 30 L120 4 L139 30 L156 14 L156 46 Z" fill="#FFD25E" stroke="#E0A21E" stroke-width="3" stroke-linejoin="round"/><circle cx="120" cy="34" r="6" fill="#FF5C8A"/><circle cx="100" cy="38" r="4" fill="#5CC8FF"/><circle cx="140" cy="38" r="4" fill="#5CC8FF"/>`;
+ if(o.hat==='bow')s+=`<g transform="translate(150 44) rotate(15)"><path d="M0 0 L-22 -15 L-22 15 Z M0 0 L22 -15 L22 15 Z" fill="#FF6FA3" stroke="#E0457F" stroke-width="2.5" stroke-linejoin="round"/><circle r="6.5" fill="#FF9CC2" stroke="#E0457F" stroke-width="2.5"/></g>`;
+ if(o.hat==='flower'){s+=`<g transform="translate(86 42)">`;for(let i=0;i<5;i++){const a=i*72*Math.PI/180;s+=`<circle cx="${(Math.cos(a)*10).toFixed(1)}" cy="${(Math.sin(a)*10).toFixed(1)}" r="8" fill="#FFB3D1" stroke="#F07AA6" stroke-width="2"/>`}s+=`<circle r="6" fill="#FFD25E"/></g>`}
+ return s+'</svg>';
+}
+
+/* ---------- state rendering ---------- */
+const cat=$('cat'),stage=$('stage');
+let eating=false,hover=false,lastMood='';
+const breed=()=>BREEDS.find(b=>b.id===S.breed)||BREEDS[0];
+function renderCat(){const m=moodOf();lastMood=m;cat.innerHTML=catSVG(breed(),S.outfit,m,eating||hover,'c');cat.classList.toggle('want',hover)}
+const col=v=>v>60?'#7ED68A':v>=30?'#FFC857':'#FF7A7A';
+function renderTop(){
+ $('lvT').textContent=S.level;const n=need(S.level);
+ $('xpB').style.width=Math.min(100,S.xp/n*100)+'%';$('xpT').textContent=`升级 ${Math.floor(S.xp)}/${n}`;
+ [['bH',S.hunger],['bT',S.thirst]].forEach(([id,v])=>{const e=$(id);e.style.width=v+'%';e.style.background=col(v)});
+ const h=happy();$('bL').style.width=h+'%';$('bL').style.background='#FF7FA8';
+ $('snd').textContent=S.muted?'🔇':'🔊';$('nameTag').textContent=S.name||'咪咪';
+}
+let tab='food';
+function renderPanel(){
+ const c=$('content');let h='';
+ if(tab==='food'){
+  h=`<div class="grid">`+FOODS.map(f=>{const lk=f.lv>S.level;return `<div class="it food${lk?' lock':''}" data-food="${f.id}"><span class="e">${lk?'🔒':f.e}</span><span class="n">${lk?'Lv.'+f.lv:f.n}</span></div>`}).join('')+`</div>`;
+  const nx=FOODS.find(f=>f.lv>S.level);
+  h+=`<div class="hint">按住食物，拖到猫咪身上 👆 摸摸猫咪会更开心${nx?`<br>下一个解锁：Lv.${nx.lv} ${nx.e} ${nx.n}`:'<br>所有食物都解锁啦 ✨'}</div>`;
+ }else if(tab==='wear'){
+  h=Object.entries(WEAR).map(([k,g])=>`<div class="sec">${g.t}</div><div class="grid">`+g.o.map(([id,e,n])=>`<div class="it${S.outfit[k]===id?' sel':''}" data-wear="${k}" data-v="${id}"><span class="e">${e}</span><span class="n">${n}</span></div>`).join('')+`</div>`).join('');
+ }else{
+  h=`<div class="nm"><span class="fun" style="font-size:16px">名字</span><input id="nmIn" maxlength="8" value=""></div><div class="grid g4">`+BREEDS.map(b=>`<div class="it${S.breed===b.id?' sel':''}" data-breed="${b.id}">${catSVG(b,{},'happy',false,'p'+b.id)}<span class="n">${b.n}</span></div>`).join('')+`</div>`;
+ }
+ c.innerHTML=h;
+ const ni=$('nmIn');if(ni){ni.value=S.name;ni.addEventListener('input',()=>{S.name=ni.value.trim();renderTop();save()})}
+}
+
+/* ---------- feedback helpers ---------- */
+let bubT=0,bubOn=false;
+function bubble(t,ms=2200){const b=$('bub');b.textContent=t;b.classList.add('on');bubOn=true;clearTimeout(bubT);bubT=setTimeout(()=>{b.classList.remove('on');bubOn=false},ms)}
+let toT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toT);toT=setTimeout(()=>e.classList.remove('on'),2200)}
+function particle(x,y,ch){const r=stage.getBoundingClientRect(),e=document.createElement('div');e.className='pt';e.textContent=ch;e.style.left=(x-r.left)+'px';e.style.top=(y-r.top)+'px';e.style.setProperty('--dx',(Math.random()*60-30)+'px');stage.appendChild(e);setTimeout(()=>e.remove(),1200)}
+function anim(c,ms=520){cat.classList.remove(c);void cat.offsetWidth;cat.classList.add(c);setTimeout(()=>cat.classList.remove(c),ms)}
+function mouth(){const r=cat.getBoundingClientRect();return{x:r.left+r.width*.5,y:r.top+r.height*(158/302)}}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- xp + level ---------- */
+let lvlPending=false;
+function addXp(n){S.xp+=n*(happy()>=68?1.5:1);if(S.xp>=need(S.level)&&!lvlPending){lvlPending=true;setTimeout(levelUp,800)}}
+function levelUp(){
+ const un=[];while(S.xp>=need(S.level)){S.xp-=need(S.level);S.level++;un.push(...FOODS.filter(f=>f.lv===S.level))}
+ $('ovLv').textContent=S.level;
+ $('ovUn').innerHTML=un.length?`解锁新食物<b>${un.map(f=>f.e).join(' ')}</b>${un.map(f=>f.n).join('、')}`:`<b>💕</b>${S.name||'猫咪'}更爱你啦！`;
+ $('ov').hidden=false;sfx.lvl();setTimeout(sfx.meow,550);confetti();renderTop();renderPanel();save();
+}
+$('ovOk').addEventListener('click',()=>{$('ov').hidden=true;lvlPending=false;anim('bounce');if(S.xp>=need(S.level)){lvlPending=true;setTimeout(levelUp,300)}});
+function confetti(){const cs=['#FF7FA8','#FFD25E','#7ED3F7','#7ED68A','#B69CFF'];for(let i=0;i<46;i++){const e=document.createElement('div');e.className='cf';e.style.left=Math.random()*100+'vw';e.style.background=pick(cs);e.style.animationDuration=(1.6+Math.random()*1.6)+'s';e.style.animationDelay=Math.random()*.5+'s';e.style.borderRadius=Math.random()<.5?'50%':'2px';document.body.appendChild(e);setTimeout(()=>e.remove(),4000)}}
+
+/* ---------- feeding ---------- */
+function isFull(f){
+ if(f.id==='catnip')return S.love>=95;
+ const hf=S.hunger>=95,tf=S.thirst>=95;
+ if(f.h&&f.t)return hf&&tf;return f.h?hf:tf;
+}
+function feed(f,el){
+ if(isFull(f)){
+  el.style.transition='opacity .25s';el.style.opacity='0';setTimeout(()=>el.remove(),300);
+  anim('shake',460);sfx.no();bubble(f.id==='catnip'?'已经超开心啦~':f.t&&!f.h?'喝不下啦~ 🙅':'吃饱饱啦~ 🙅');renderCat();return;
+ }
+ const m=mouth();
+ el.style.transition='left .25s,top .25s,transform .35s,opacity .35s';el.style.left=m.x+'px';el.style.top=m.y+'px';el.style.transform='translate(-50%,-50%) scale(.2)';el.style.opacity='0';setTimeout(()=>el.remove(),400);
+ eating=true;hover=false;renderCat();
+ const drink=f.t>f.h;drink?sfx.slurp():sfx.chomp();
+ S.hunger=Math.min(100,S.hunger+f.h);S.thirst=Math.min(100,S.thirst+f.t);S.love=Math.min(100,S.love+(f.id==='catnip'?100:6));
+ addXp(f.xp);
+ if(f.id==='catnip'){anim('spin',920);bubble('喵~~ 好开心！🌿');for(let i=0;i<6;i++)setTimeout(()=>particle(m.x+(Math.random()*120-60),m.y-20,pick(['✨','💖','🌟'])),i*120)}
+ else{anim('bounce');bubble(drink?pick(['咕噜咕噜 💧','好解渴~','真好喝！']):pick(['好吃！😋','真香~','喵呜~谢谢！','还要还要！']));for(let i=0;i<3;i++)setTimeout(()=>particle(m.x+(Math.random()*80-40),m.y-10,pick(['💕','💗','⭐'])),i*140)}
+ setTimeout(()=>{eating=false;renderCat()},750);
+ setTimeout(()=>{if(Math.random()<.5)sfx.meow()},500);
+ renderTop();save();
+}
+
+/* ---------- drag ---------- */
+let drag=null;
+const overCat=(x,y)=>{const r=cat.getBoundingClientRect(),p=r.width*.08;return x>r.left-p&&x<r.right+p&&y>r.top-p&&y<r.bottom+p};
+$('content').addEventListener('pointerdown',e=>{
+ const it=e.target.closest('[data-food]');if(!it)return;audio();
+ const f=FOODS.find(x=>x.id===it.dataset.food);
+ if(f.lv>S.level){toast(`升到 Lv.${f.lv} 就能解锁啦 🔒`);it.classList.remove('nope');void it.offsetWidth;it.classList.add('nope');sfx.no();return}
+ e.preventDefault();
+ const el=document.createElement('div');el.className='drag';el.textContent=f.e;document.body.appendChild(el);
+ drag={f,el,sx:e.clientX,sy:e.clientY,mv:0,over:false,id:e.pointerId};moveDrag(e.clientX,e.clientY);
+});
+function moveDrag(x,y){const d=drag;d.el.style.left=x+'px';d.el.style.top=y+'px';d.mv=Math.max(d.mv,Math.hypot(x-d.sx,y-d.sy));const o=overCat(x,y);if(o!==d.over){d.over=o;hover=o;renderCat()}}
+function endDrag(e){
+ if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;hover=false;
+ if(d.over&&e.type==='pointerup')feed(d.f,d.el);
+ else{if(d.mv<12)toast('按住不放，拖到猫咪身上哦 👆');d.el.style.transition='opacity .2s';d.el.style.opacity='0';setTimeout(()=>d.el.remove(),250);renderCat()}
+}
+window.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id)moveDrag(e.clientX,e.clientY)});
+window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
+
+/* ---------- petting ---------- */
+let petting=false,acc=0,lx=0,ly=0,lastXp=0,pets=0;
+function pet(x,y){
+ S.love=Math.min(100,S.love+5);pets++;
+ const now=Date.now();if(now-lastXp>350){lastXp=now;addXp(2)}
+ particle(x,y,pick(['💕','💗','💖']));
+ if(pets%6===0)sfx.meow();else if(pets%3===0)sfx.purr();
+ if(pets%8===0)bubble(pick(['好舒服~','呼噜呼噜~','喜欢你摸摸我 💕']));
+ renderTop();if(moodOf()!==lastMood)renderCat();
+}
+cat.addEventListener('pointerdown',e=>{if(drag)return;audio();petting=true;acc=0;lx=e.clientX;ly=e.clientY;pet(e.clientX,e.clientY)});
+cat.addEventListener('pointermove',e=>{if(!petting)return;acc+=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;if(acc>45){acc=0;pet(e.clientX,e.clientY)}});
+['pointerup','pointercancel','pointerleave'].forEach(t=>cat.addEventListener(t,()=>{if(petting){petting=false;save()}}));
+
+/* ---------- panel clicks ---------- */
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{audio();tab=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));renderPanel();sfx.pop()}));
+$('content').addEventListener('click',e=>{
+ const w=e.target.closest('[data-wear]'),br=e.target.closest('[data-breed]');
+ if(w){S.outfit[w.dataset.wear]=w.dataset.v;sfx.pop();anim('bounce');bubble(w.dataset.v==='none'?'这样也不错~':pick(['好看吗？✨','我好漂亮！','喜欢这个！💕']));renderCat();renderPanel();save()}
+ if(br){S.breed=br.dataset.breed;sfx.meow();anim('bounce');bubble(`我是${breed().n}啦！`);renderCat();renderPanel();save()}
+});
+$('snd').addEventListener('click',()=>{S.muted=!S.muted;renderTop();save();if(!S.muted){audio();sfx.pop()}});
+
+/* ---------- life tick ---------- */
+let tick=0;
+setInterval(()=>{
+ if(!$('ov').hidden)return;
+ S.hunger=Math.max(0,S.hunger-.6);S.thirst=Math.max(0,S.thirst-.8);S.love=Math.max(0,S.love-.5);tick++;
+ renderTop();if(moodOf()!==lastMood&&!eating&&!hover)renderCat();
+ if(tick%7===0&&!bubOn&&!drag){
+  if(S.thirst<35)bubble('我渴了… 💧');else if(S.hunger<35)bubble('我饿了… 🐟');
+  else if(S.love<25)bubble('摸摸我嘛~ 🥺');else if(happy()>=80&&Math.random()<.5)bubble('最喜欢你啦 💕');
+ }
+ if(tick%5===0)save();
+},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+
+renderTop();renderCat();renderPanel();
+setTimeout(()=>{bubble(isNew?'你好呀！我是'+(S.name||'咪咪')+' 🐾':'你回来啦！喵~',2600);if(isNew)setTimeout(()=>toast('把食物拖给猫咪吃，摸摸它会更开心 💕'),2700)},500);
+}
+</script>
+</body>
+</html>
